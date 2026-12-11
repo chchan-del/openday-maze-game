@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>價值觀教育組｜樂天人迷宮大冒險</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fffdf5;
+      --primary-green: #007a3d;
+      --primary-orange: #e67e22;
+      --accent-gold: #f1c40f;
+      --accent-blue: #2980b9;
+      --text-dark: #2c3e50;
+      --text-muted: #5d6d7e;
+      --panel-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #fef9e7 0%, #e8f8f5 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      padding: 12px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 頂部標題列 */
+    header {
+      background: var(--panel-bg);
+      border-radius: 22px;
+      padding: 12px 18px;
+      box-shadow: 0 6px 20px rgba(0, 122, 61, 0.1);
+      border: 2.5px solid #a9dfbf;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #27ae60, #007a3d);
+      color: #ffffff;
+      font-size: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 122, 61, 0.25);
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: clamp(18px, 4vw, 24px);
+      font-weight: 900;
+      color: var(--primary-green);
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-orange);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-green {
+      background: #eafaf1;
+      color: var(--primary-green);
+      border: 2px solid #a9dfbf;
+    }
+
+    .btn-orange {
+      background: #fef5e7;
+      color: #d35400;
+      border: 2px solid #f5cba7;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f39c12, #e67e22);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+    }
+
+    /* 主遊戲區雙欄版面 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 左側迷宮面板 */
+    .maze-card {
+      background: var(--panel-bg);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 122, 61, 0.1);
+      border: 2.5px solid #d5f5e3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f4fbf7;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-green);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      padding: 8px;
+      background: #eafaf1;
+      border-radius: 20px;
+      border: 2px solid #a9dfbf;
+      touch-action: none;
+    }
+
+    canvas#mazeCanvas {
+      display: block;
+      border-radius: 14px;
+      background: #ffffff;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* 虛擬方向鍵 */
+    .touch-pad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+    }
+
+    .dpad-btn {
+      background: #ffffff;
+      border: 2px solid #a9dfbf;
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary-green);
+      box-shadow: 0 3px 0 #a9dfbf;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #a9dfbf;
+      background: #eafaf1;
+    }
+
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+
+    /* 右側六大特質與吉祥物面板 */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-box {
+      background: var(--panel-bg);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+      border: 2px solid #ebedef;
+    }
+
+    .panel-box h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary-green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .traits-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .trait-item {
+      background: #f8f9f9;
+      border: 2px solid #e5e8e8;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.62;
+      transition: all 0.25s ease;
+    }
+
+    .trait-item.collected {
+      opacity: 1;
+      background: #ffffff;
+      border-color: var(--t-color, #27ae60);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.07);
+      transform: translateY(-2px);
+    }
+
+    .trait-item .icon {
+      font-size: 22px;
+    }
+
+    .trait-item .info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .trait-item .name {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text-dark);
+    }
+
+    .trait-item .state {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mascot-showcase {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .mascot-item {
+      background: #fef9e7;
+      border-radius: 14px;
+      padding: 8px 4px;
+      border: 1.5px solid #f9e79f;
+    }
+
+    .mascot-item img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+    }
+
+    .mascot-item span {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: #b9770e;
+      margin-top: 4px;
+    }
+
+    /* 彈窗樣式 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 80, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 28px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+      border: 3px solid #a9dfbf;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-dialog h2 {
+      margin: 6px 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary-green);
+    }
+
+    .option-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+
+    .option-row.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .select-card {
+      background: #f8f9f9;
+      border: 2.5px solid #e5e8e8;
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .select-card.active {
+      background: #eafaf1;
+      border-color: var(--primary-green);
+      box-shadow: 0 4px 12px rgba(0, 122, 61, 0.15);
+    }
+
+    .select-card strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text-dark);
+      margin-top: 4px;
+    }
+
+    .select-card small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #27ae60, #007a3d);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 122, 61, 0.28);
+      margin-top: 8px;
+    }
+
+    .tip-quote {
+      background: #fef9e7;
+      border-left: 4px solid #f39c12;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .cert-frame {
+      background: linear-gradient(180deg, #fffdf5 0%, #eafaf1 100%);
+      border: 3px dashed #e67e22;
+      border-radius: 20px;
+      padding: 16px;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部標題列（已移除校徽） -->
+    <header>
+      <div class="header-left">
+        <div class="header-badge">🌈</div>
+        <div class="header-title">
+          <h1>樂天人迷宮大冒險 —— 尋找六大特質</h1>
+          <p>天主教小學價值觀教育組 · 幼稚園及小一至小六體驗活動</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="btn btn-orange" id="btnShowPoster">🖼️ 認識樂天人</button>
+        <button type="button" class="btn btn-green" id="btnToggleHint">👣 路線提示</button>
+        <button type="button" class="btn btn-gold" id="btnOpenStart">⚙️ 選擇角色 / 難度</button>
+      </div>
+    </header>
+
+    <!-- 主遊戲區 -->
+    <div class="main-grid">
+      <!-- 左側迷宮畫布 -->
+      <section class="maze-card">
+        <div class="status-bar">
+          <span id="playerLabel">探險夥伴：陽光「樂樂」</span>
+          <span id="progressLabel">已收集特質：0 / 6</span>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="mazeCanvas" width="440" height="440"></canvas>
+        </div>
+
+        <div class="touch-pad">
+          <div class="dpad-grid">
+            <button type="button" class="dpad-btn up" data-dir="0,-1" aria-label="向上">▲</button>
+            <button type="button" class="dpad-btn left" data-dir="-1,0" aria-label="向左">◀</button>
+            <button type="button" class="dpad-btn down" data-dir="0,1" aria-label="向下">▼</button>
+            <button type="button" class="dpad-btn right" data-dir="1,0" aria-label="向右">▶</button>
+          </div>
+          <small style="color:#5d6d7e; font-weight:700;">支援鍵盤方向鍵、點擊迷宮格子、滑動或按虛擬方向鍵移動</small>
+        </div>
+      </section>
+
+      <!-- 右側特質收集與吉祥物區 -->
+      <aside class="side-panel">
+        <div class="panel-box">
+          <h2>✨ 樂天人六大特質</h2>
+          <div class="traits-list" id="traitsList"></div>
+        </div>
+
+        <div class="panel-box">
+          <h2>🌟 樂天吉祥物同行</h2>
+          <div class="mascot-showcase">
+            <div class="mascot-item">
+              <img src="宗教2.png" alt="耶穌愛小孩" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div style="display:none; font-size:36px;">🕊️</div>
+              <span>耶穌愛小孩</span>
+            </div>
+            <div class="mascot-item">
+              <img src="聖誕樂樂天天.png" alt="樂樂與天天" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div style="display:none; font-size:36px;">👦👧</div>
+              <span>樂樂與天天</span>
+            </div>
+            <div class="mascot-item">
+              <img src="科技 (7).png" alt="創科小先鋒" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div style="display:none; font-size:36px;">🤖</div>
+              <span>創科小先鋒</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 開始與難度設定彈窗 -->
+  <div class="modal-backdrop" id="startModal">
+    <div class="modal-dialog">
+      <div style="font-size:44px;">🌈🏫✨</div>
+      <h2>歡迎來到樂天人迷宮大冒險！</h2>
+      <p style="font-size:14px; color:#5d6d7e; margin:4px 0 12px;">
+        請幫助<strong>樂樂</strong>或<strong>天天</strong>走過迷宮，收集全部<strong>六大特質寶石</strong>，一起成為充滿愛德與喜樂的「樂天人」！
+      </p>
+
+      <div style="text-align:left; font-size:13px; font-weight:900; color:#e67e22;">1. 選擇你的探險夥伴</div>
+      <div class="option-row" id="charSelect">
+        <button type="button" class="select-card active" data-char="lele">
+          <span style="font-size:34px;">👦🏻</span>
+          <strong>陽光「樂樂」</strong>
+          <small>穿上整齊校服的小男生</small>
+        </button>
+        <button type="button" class="select-card" data-char="tiantian">
+          <span style="font-size:34px;">👧🏻</span>
+          <strong>開朗「天天」</strong>
+          <small>綁馬尾的活力小女生</small>
+        </button>
+      </div>
+
+      <div style="text-align:left; font-size:13px; font-weight:900; color:#e67e22;">2. 選擇適合年級的迷宮難度</div>
+      <div class="option-row three" id="diffSelect">
+        <button type="button" class="select-card active" data-size="9" data-hint="1">
+          <span style="font-size:24px;">🌱</span>
+          <strong>初級組</strong>
+          <small>幼稚園 / 小一至小二<br/>（預設開啟腳印提示）</small>
+        </button>
+        <button type="button" class="select-card" data-size="11" data-hint="0">
+          <span style="font-size:24px;">🌿</span>
+          <strong>進階組</strong>
+          <small>小三至小四<br/>（快樂探索挑戰）</small>
+        </button>
+        <button type="button" class="select-card" data-size="13" data-hint="0">
+          <span style="font-size:24px;">🌳</span>
+          <strong>挑戰組</strong>
+          <small>小五至小六<br/>（智慧迷宮達人）</small>
+        </button>
+      </div>
+
+      <button type="button" class="primary-cta" id="btnStart">出發尋找六大特質！</button>
+    </div>
+  </div>
+
+  <!-- 拾取特質教育小錦囊彈窗 -->
+  <div class="modal-backdrop hidden" id="traitModal">
+    <div class="modal-dialog">
+      <div id="traitModalIcon" style="font-size:52px;">❤️</div>
+      <h2 id="traitModalTitle">獲得特質：仁愛</h2>
+      <div class="tip-quote">
+        <div id="traitModalAction" style="font-weight:800; color:#2c3e50; margin-bottom:6px;"></div>
+        <div id="traitModalVerse" style="font-size:13px; color:#d35400; font-weight:700;"></div>
+      </div>
+      <button type="button" class="primary-cta" id="btnCloseTrait">繼續前進！</button>
+    </div>
+  </div>
+
+  <!-- 認識樂天人海報彈窗 -->
+  <div class="modal-backdrop hidden" id="posterModal">
+    <div class="modal-dialog" style="max-width:620px;">
+      <h2>🌈 樂天人六大特質</h2>
+      <p style="font-size:13px; color:#5d6d7e; margin:4px 0 10px;">立根未來 · 聯通世界 · 擁抱未來</p>
+      <img src="樂天人六大特質.jpg" alt="樂天人六大特質" style="width:100%; border-radius:16px; border:2px solid #f5cba7;" onerror="this.style.display='none';" />
+      <button type="button" class="primary-cta" id="btnClosePoster">返回遊戲</button>
+    </div>
+  </div>
+
+  <!-- 過關榮譽證書彈窗（已移除校徽） -->
+  <div class="modal-backdrop hidden" id="winModal">
+    <div class="modal-dialog">
+      <div style="font-size:48px;">🏆🎉🌟</div>
+      <h2>恭喜你成為「樂天小先鋒」！</h2>
+      <div class="cert-frame">
+        <img src="聖誕樂樂天天.png" alt="樂樂與天天" style="height:95px; object-fit:contain;" onerror="this.style.display='none';" />
+        <p style="font-size:15px; font-weight:900; color:#007a3d; margin:8px 0;">
+          你已成功收集全部「樂天人六大特質」：<br/>
+          ❤️ 仁愛 · 🎒 責任感 · 🙏 感恩 · ⚖️ 明辨是非 · 🌈 樂天 · 🤝 善良
+        </p>
+        <p style="font-size:13px; color:#d35400; font-weight:700; margin:0;">
+          願天主降福每位小朋友每天喜樂成長、愛主愛人！<br/>
+          歡迎家長與小朋友在攤位拍照留念 📸
+        </p>
+      </div>
+      <button type="button" class="primary-cta" id="btnRestart">再玩一次</button>
+    </div>
+  </div>
+
+  <script>
+    const TRAITS = [
+      {
+        id: "love",
+        name: "仁愛",
+        icon: "❤️",
+        color: "#e74c3c",
+        action: "【生活小行動】樂於與同學分享玩具和文具，主動關心身邊有需要的人。",
+        verse: "「你們該彼此相愛，如同我愛了你們一樣。」（若望福音 15:12）"
+      },
+      {
+        id: "resp",
+        name: "責任感",
+        icon: "🎒",
+        color: "#e67e22",
+        action: "【生活小行動】每天自己整理書包、收拾玩具，認真完成老師和父母交託的事。",
+        verse: "「在小事上忠信的，在大事上也忠信。」（路加福音 16:10）"
+      },
+      {
+        id: "grat",
+        name: "感恩",
+        icon: "🙏",
+        color: "#f39c12",
+        action: "【生活小行動】常把「多謝」掛在嘴邊，感謝天主賜予生命以及父母師長的照顧。",
+        verse: "「事事感謝：這就是天主在基督耶穌內對你們所有的旨意。」（得前 5:18）"
+      },
+      {
+        id: "disc",
+        name: "明辨是非",
+        icon: "⚖️",
+        color: "#27ae60",
+        action: "【生活小行動】遇到誘惑時停一停、想一想，勇敢選擇誠實與良善的道路。",
+        verse: "「你們要明辨什麼是善，什麼是惡，常追求良善。」（羅馬書 12:9）"
+      },
+      {
+        id: "opti",
+        name: "樂天",
+        icon: "🌈",
+        color: "#2980b9",
+        action: "【生活小行動】面對困難不氣餒，保持燦爛笑容與積極盼望迎接每一天！",
+        verse: "「你們在主內應當常常喜樂，我再說：你們應當喜樂！」（斐理伯書 4:4）"
+      },
+      {
+        id: "kind",
+        name: "善良",
+        icon: "🤝",
+        color: "#8e44ad",
+        action: "【生活小行動】禮貌問好、愛護小動物並敬愛長輩，做個溫柔體貼的好孩子。",
+        verse: "「你們要彼此相待，要良善，要仁慈。」（厄弗所書 4:32）"
+      }
+    ];
+
+    let gridSize = 9;
+    let showHint = true;
+    let selectedChar = "lele";
+    let maze = [];
+    let player = { x: 0, y: 0 };
+    let goal = { x: 8, y: 8 };
+    let gems = [];
+    let isFinished = false;
+
+    const canvas = document.getElementById("mazeCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function renderTraitsSidebar() {
+      const list = document.getElementById("traitsList");
+      list.innerHTML = "";
+      let count = 0;
+      TRAITS.forEach((t, idx) => {
+        const done = gems[idx] && gems[idx].collected;
+        if (done) count++;
+        const el = document.createElement("div");
+        el.className = "trait-item" + (done ? " collected" : "");
+        el.style.setProperty("--t-color", t.color);
+        el.innerHTML = `
+          <span class="icon">${t.icon}</span>
+          <div class="info">
+            <span class="name">${t.name}</span>
+            <span class="state">${done ? "已獲得 ✓" : "等待尋找"}</span>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+      document.getElementById("progressLabel").textContent = `已收集特質：${count} / 6`;
+      document.getElementById("playerLabel").textContent =
+        selectedChar === "lele" ? "探險夥伴：陽光「樂樂」👦🏻" : "探險夥伴：開朗「天天」👧🏻";
+    }
+
+    function generateMaze(size) {
+      const grid = Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => ({
+          top: true, right: true, bottom: true, left: true, visited: false
+        }))
+      );
+
+      function carve(x, y) {
+        grid[y][x].visited = true;
+        const dirs = [
+          { dx: 0, dy: -1, w: "top", o: "bottom" },
+          { dx: 1, dy: 0, w: "right", o: "left" },
+          { dx: 0, dy: 1, w: "bottom", o: "top" },
+          { dx: -1, dy: 0, w: "left", o: "right" }
+        ].sort(() => Math.random() - 0.5);
+
+        for (const d of dirs) {
+          const nx = x + d.dx;
+          const ny = y + d.dy;
+          if (nx >= 0 && nx < size && ny >= 0 && ny < size && !grid[ny][nx].visited) {
+            grid[y][x][d.w] = false;
+            grid[ny][nx][d.o] = false;
+            carve(nx, ny);
+          }
+        }
+      }
+      carve(0, 0);
+      return grid;
+    }
+
+    function findPath(start, end) {
+      const queue = [[start]];
+      const seen = new Set([`${start.x},${start.y}`]);
+      while (queue.length) {
+        const path = queue.shift();
+        const cur = path[path.length - 1];
+        if (cur.x === end.x && cur.y === end.y) return path;
+        const cell = maze[cur.y][cur.x];
+        const nexts = [
+          { dx: 0, dy: -1, ok: !cell.top },
+          { dx: 1, dy: 0, ok: !cell.right },
+          { dx: 0, dy: 1, ok: !cell.bottom },
+          { dx: -1, dy: 0, ok: !cell.left }
+        ];
+        for (const n of nexts) {
+          if (!n.ok) continue;
+          const nx = cur.x + n.dx;
+          const ny = cur.y + n.dy;
+          const k = `${nx},${ny}`;
+          if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize && !seen.has(k)) {
+            seen.add(k);
+            queue.push([...path, { x: nx, y: ny }]);
+          }
+        }
+      }
+      return [];
+    }
+
+    function startNewGame() {
+      isFinished = false;
+      maze = generateMaze(gridSize);
+      player = { x: 0, y: 0 };
+      goal = { x: gridSize - 1, y: gridSize - 1 };
+
+      const cells = [];
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          if ((x === 0 && y === 0) || (x === goal.x && y === goal.y)) continue;
+          cells.push({ x, y });
+        }
+      }
+      cells.sort(() => Math.random() - 0.5);
+
+      gems = TRAITS.map((_, idx) => ({
+        x: cells[idx].x,
+        y: cells[idx].y,
+        traitIdx: idx,
+        collected: false
+      }));
+
+      renderTraitsSidebar();
+      adjustCanvasSize();
+    }
+
+    function adjustCanvasSize() {
+      const maxW = Math.min(window.innerWidth - 56, 460);
+      const size = Math.max(260, maxW);
+      canvas.width = size;
+      canvas.height = size;
+      draw();
+    }
+
+    function drawAvatar(cx, cy, r) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // 校服領子
+      ctx.beginPath();
+      ctx.arc(0, r * 0.65, r * 0.52, Math.PI, 0);
+      ctx.fillStyle = "#1b3b6f";
+      ctx.fill();
+
+      if (selectedChar === "tiantian") {
+        ctx.beginPath();
+        ctx.ellipse(r * 0.56, -r * 0.2, r * 0.25, r * 0.4, 0.35, 0, Math.PI * 2);
+        ctx.fillStyle = "#4a2c18";
+        ctx.fill();
+      }
+
+      // 臉部
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.05, r * 0.62, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffe0bd";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#5c3a21";
+      ctx.stroke();
+
+      // 頭髮
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.14, r * 0.63, Math.PI * 1.02, Math.PI * 1.98);
+      ctx.fillStyle = "#4a2c18";
+      ctx.fill();
+
+      // 眼睛
+      ctx.fillStyle = "#2c1810";
+      ctx.beginPath();
+      ctx.arc(-r * 0.22, -r * 0.02, r * 0.09, 0, Math.PI * 2);
+      ctx.arc(r * 0.22, -r * 0.02, r * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 微笑
+      ctx.beginPath();
+      ctx.arc(0, r * 0.12, r * 0.18, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.fillStyle = "#e74c3c";
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const cell = w / gridSize;
+      ctx.clearRect(0, 0, w, w);
+
+      // 背景格紋
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? "#f8fdf9" : "#eef9f2";
+          ctx.fillRect(x * cell, y * cell, cell, cell);
+        }
+      }
+
+      // 路線腳印提示
+      if (showHint && !isFinished) {
+        const remain = gems.filter(g => !g.collected);
+        const target = remain.length > 0 ? remain[0] : goal;
+        const path = findPath(player, target);
+        if (path.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(243, 156, 18, 0.45)";
+          ctx.lineWidth = Math.max(4, cell * 0.14);
+          ctx.setLineDash([6, 6]);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          path.forEach((p, i) => {
+            const px = p.x * cell + cell / 2;
+            const py = p.y * cell + cell / 2;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 終點（溫馨校園大門圖示，無校徽）
+      const allDone = gems.every(g => g.collected);
+      ctx.fillStyle = allDone ? "#fdebd0" : "#ebedef";
+      ctx.fillRect(goal.x * cell + 3, goal.y * cell + 3, cell - 6, cell - 6);
+      ctx.font = `${Math.floor(cell * 0.55)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(allDone ? "🏫" : "🔒", goal.x * cell + cell / 2, goal.y * cell + cell / 2 + 1);
+
+      // 特質寶石
+      gems.forEach(g => {
+        if (g.collected) return;
+        const t = TRAITS[g.traitIdx];
+        const cx = g.x * cell + cell / 2;
+        const cy = g.y * cell + cell / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.36, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = t.color;
+        ctx.stroke();
+
+        ctx.font = `${Math.floor(cell * 0.46)}px sans-serif`;
+        ctx.fillText(t.icon, cx, cy + 1);
+      });
+
+      // 迷宮牆壁
+      ctx.strokeStyle = "#007a3d";
+      ctx.lineWidth = Math.max(3, Math.floor(cell * 0.1));
+      ctx.lineCap = "round";
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const c = maze[y][x];
+          const x0 = x * cell, y0 = y * cell;
+          const x1 = x0 + cell, y1 = y0 + cell;
+          ctx.beginPath();
+          if (c.top) { ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); }
+          if (c.right) { ctx.moveTo(x1, y0); ctx.lineTo(x1, y1); }
+          if (c.bottom) { ctx.moveTo(x0, y1); ctx.lineTo(x1, y1); }
+          if (c.left) { ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); }
+          ctx.stroke();
+        }
+      }
+
+      // 玩家角色
+      drawAvatar(player.x * cell + cell / 2, player.y * cell + cell / 2, cell * 0.38);
+    }
+
+    function movePlayer(dx, dy) {
+      if (isFinished) return;
+      const cell = maze[player.y][player.x];
+      if (dx === 0 && dy === -1 && cell.top) return;
+      if (dx === 1 && dy === 0 && cell.right) return;
+      if (dx === 0 && dy === 1 && cell.bottom) return;
+      if (dx === -1 && dy === 0 && cell.left) return;
+
+      const nx = player.x + dx;
+      const ny = player.y + dy;
+      if (nx < 0 || nx >= gridSize || ny < 0 || ny >= gridSize) return;
+
+      player.x = nx;
+      player.y = ny;
+
+      const hit = gems.find(g => !g.collected && g.x === player.x && g.y === player.y);
+      if (hit) {
+        hit.collected = true;
+        renderTraitsSidebar();
+        const t = TRAITS[hit.traitIdx];
+        document.getElementById("traitModalIcon").textContent = t.icon;
+        document.getElementById("traitModalTitle").textContent = `獲得樂天人特質：【${t.name}】`;
+        document.getElementById("traitModalAction").textContent = t.action;
+        document.getElementById("traitModalVerse").textContent = t.verse;
+        document.getElementById("traitModal").classList.remove("hidden");
+      }
+
+      if (player.x === goal.x && player.y === goal.y && gems.every(g => g.collected)) {
+        isFinished = true;
+        setTimeout(() => {
+          document.getElementById("winModal").classList.remove("hidden");
+        }, 250);
+      }
+
+      draw();
+    }
+
+    // 鍵盤控制
+    window.addEventListener("keydown", e => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault();
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") movePlayer(0, -1);
+      if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") movePlayer(0, 1);
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") movePlayer(-1, 0);
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") movePlayer(1, 0);
+    });
+
+    // 虛擬方向鍵
+    document.querySelectorAll(".dpad-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [dx, dy] = btn.dataset.dir.split(",").map(Number);
+        movePlayer(dx, dy);
+      });
+    });
+
+    // 觸控滑動與點擊格子
+    let touchStartX = 0, touchStartY = 0;
+    canvas.addEventListener("touchstart", e => {
+      e.preventDefault();
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", e => {
+      e.preventDefault();
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
+        if (Math.abs(dx) > Math.abs(dy)) movePlayer(dx > 0 ? 1 : -1, 0);
+        else movePlayer(0, dy > 0 ? 1 : -1);
+      } else {
+        const rect = canvas.getBoundingClientRect();
+        const cell = rect.width / gridSize;
+        const tx = Math.floor((e.changedTouches[0].clientX - rect.left) / cell);
+        const ty = Math.floor((e.changedTouches[0].clientY - rect.top) / cell);
+        const stepX = Math.sign(tx - player.x);
+        const stepY = Math.sign(ty - player.y);
+        if (Math.abs(tx - player.x) >= Math.abs(ty - player.y) && stepX !== 0) movePlayer(stepX, 0);
+        else if (stepY !== 0) movePlayer(0, stepY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("click", e => {
+      const rect = canvas.getBoundingClientRect();
+      const cell = rect.width / gridSize;
+      const tx = Math.floor((e.clientX - rect.left) / cell);
+      const ty = Math.floor((e.clientY - rect.top) / cell);
+      const stepX = Math.sign(tx - player.x);
+      const stepY = Math.sign(ty - player.y);
+      if (Math.abs(tx - player.x) >= Math.abs(ty - player.y) && stepX !== 0) movePlayer(stepX, 0);
+      else if (stepY !== 0) movePlayer(0, stepY);
+    });
+
+    // 選項按鈕切換
+    document.querySelectorAll("#charSelect .select-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#charSelect .select-card").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedChar = btn.dataset.char;
+      });
+    });
+
+    document.querySelectorAll("#diffSelect .select-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#diffSelect .select-card").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        gridSize = Number(btn.dataset.size);
+        showHint = btn.dataset.hint === "1";
+      });
+    });
+
+    document.getElementById("btnStart").addEventListener("click", () => {
+      document.getElementById("startModal").classList.add("hidden");
+      startNewGame();
+    });
+
+    document.getElementById("btnOpenStart").addEventListener("click", () => {
+      document.getElementById("startModal").classList.remove("hidden");
+    });
+
+    document.getElementById("btnToggleHint").addEventListener("click", () => {
+      showHint = !showHint;
+      draw();
+    });
+
+    document.getElementById("btnCloseTrait").addEventListener("click", () => {
+      document.getElementById("traitModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnShowPoster").addEventListener("click", () => {
+      document.getElementById("posterModal").classList.remove("hidden");
+    });
+
+    document.getElementById("btnClosePoster").addEventListener("click", () => {
+      document.getElementById("posterModal").classList.add("hidden");
+    });
+
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      document.getElementById("winModal").classList.add("hidden");
+      startNewGame();
+    });
+
+    window.addEventListener("resize", adjustCanvasSize);
+    startNewGame();
+  </script>
+</body>
+</html>
